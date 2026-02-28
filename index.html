@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Todo List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #171725;
+            --bg-card: #28293d;
+            --bg-input: #1c1d2c;
+            --border-color: #3f3f5a;
+            --text-main: #ffffff;
+            --text-muted: #8c8c9e;
+            --accent-red: #f85b6b;
+            --accent-red-hover: #ff7684;
+            --btn-filter: #4b4b6a;
+            --btn-filter-hover: #5d5d81;
+            --status-pending: #f39c12;
+            --status-completed: #2ecc71;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .todo-container {
+            background-color: var(--bg-card);
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .todo-container:hover {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="date"] {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 15px;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"] {
+            flex: 2;
+        }
+
+        input[type="text"]:focus, input[type="date"]:focus {
+            border-color: var(--accent-red);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add {
+            background-color: var(--accent-red);
+            padding: 0 20px;
+            font-size: 18px;
+        }
+
+        .btn-add:hover {
+            background-color: var(--accent-red-hover);
+            transform: translateY(-2px);
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .btn-filter {
+            background-color: var(--btn-filter);
+            padding: 8px 16px;
+        }
+
+        .btn-filter:hover {
+            background-color: var(--btn-filter-hover);
+        }
+
+        .btn-delete-all {
+            background-color: var(--accent-red);
+            padding: 8px 16px;
+        }
+
+        .btn-delete-all:hover {
+            background-color: var(--accent-red-hover);
+        }
+
+        .list-header, .task-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .list-header {
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 10px;
+        }
+
+        .task-item {
+            transition: background-color 0.2s ease;
+            border-radius: 6px;
+            padding: 12px 10px;
+        }
+
+        .task-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .status-pending { background-color: rgba(243, 156, 18, 0.2); color: var(--status-pending); }
+        .status-completed { background-color: rgba(46, 204, 113, 0.2); color: var(--status-completed); }
+        .completed-text { text-decoration: line-through; color: var(--text-muted); }
+
+        .action-btns button {
+            padding: 6px 10px;
+            margin-right: 5px;
+            font-size: 14px;
+        }
+
+        .btn-check { background-color: var(--status-completed); }
+        .btn-trash { background-color: transparent; color: var(--accent-red); font-size: 16px; border: 1px solid var(--accent-red); }
+        .btn-trash:hover { background-color: var(--accent-red); color: white; }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="todo-container">
+        <h1>Todo List</h1>
+        
+        <div class="input-row">
+            <input type="text" id="taskInput" placeholder="Add a todo...">
+            <input type="date" id="dateInput">
+            <button class="btn-add" onclick="addTask()"><i class="fas fa-plus"></i></button>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-filter">Filter: All <i class="fas fa-chevron-down" style="font-size: 12px; margin-left: 5px;"></i></button>
+            <button class="btn-delete-all" onclick="deleteAll()">Delete All</button>
+        </div>
+
+        <div class="list-container">
+            <div class="list-header">
+                <div>Task</div>
+                <div>Due Date</div>
+                <div>Status</div>
+                <div>Actions</div>
+            </div>
+            <div id="taskList">
+                <div class="empty-state" id="emptyState">No task found</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const dateInput = document.getElementById('dateInput');
+        const taskList = document.getElementById('taskList');
+        const emptyState = document.getElementById('emptyState');
+
+        function addTask() {
+            if (taskInput.value.trim() === '') return;
+            
+            if (emptyState) emptyState.style.display = 'none';
+
+            const dateValue = dateInput.value ? formatDate(dateInput.value) : '-';
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task-item';
+            
+            taskDiv.innerHTML = `
+                <div class="task-text">${taskInput.value}</div>
+                <div>${dateValue}</div>
+                <div><span class="status-badge status-pending">Pending</span></div>
+                <div class="action-btns">
+                    <button class="btn-check" onclick="toggleComplete(this)"><i class="fas fa-check"></i></button>
+                    <button class="btn-trash" onclick="deleteTask(this)"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            
+            taskList.appendChild(taskDiv);
+            taskInput.value = '';
+            dateInput.value = '';
+        }
+
+        function toggleComplete(btn) {
+            const taskItem = btn.closest('.task-item');
+            const textElement = taskItem.querySelector('.task-text');
+            const statusBadge = taskItem.querySelector('.status-badge');
+            
+            textElement.classList.toggle('completed-text');
+            
+            if (statusBadge.classList.contains('status-pending')) {
+                statusBadge.className = 'status-badge status-completed';
+                statusBadge.textContent = 'Completed';
+            } else {
+                statusBadge.className = 'status-badge status-pending';
+                statusBadge.textContent = 'Pending';
+            }
+        }
+
+        function deleteTask(btn) {
+            btn.closest('.task-item').remove();
+            checkEmpty();
+        }
+
+        function deleteAll() {
+            taskList.innerHTML = '';
+            checkEmpty();
+        }
+
+        function checkEmpty() {
+            if (taskList.children.length === 0 || (taskList.children.length === 1 && taskList.children[0].id === 'emptyState')) {
+                taskList.innerHTML = '<div class="empty-state" id="emptyState">No task found</div>';
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+    </script>
+</body>
+</html>
